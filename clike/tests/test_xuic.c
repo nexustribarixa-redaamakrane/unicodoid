@@ -12,6 +12,7 @@
 #include "xuic/xuic_ures.h"
 #include "xuic/xuic_unum.h"
 #include "xuic/xuic_udat.h"
+#include "xuic/xuic_umsg.h"
 
 #include "unicodoid/unicodoid.h"
 
@@ -283,6 +284,28 @@ int main(void) {
         CHECK(xuic_udat_format(formatter, &dt, text, sizeof text, &written) == XUIC_OK);
         CHECK(strcmp(text, "2026-12-20 13:45:07") == 0);
         xuic_udat_close(formatter);
+    }
+
+    /* ---- message formatting ---- */
+    {
+        xuic_umsg_t* message = xuic_umsg_open("en", "Hello {0}, you have {1} items", &st);
+        const int64_t args[2] = { 42, 3 };
+        char text[64];
+        size_t written = 0;
+        CHECK(message != NULL && st == XUIC_OK);
+        CHECK(strcmp(xuic_umsg_locale(message), "en") == 0);
+        CHECK(xuic_umsg_format(message, args, 2, text, sizeof text, &written) == XUIC_OK);
+        CHECK(strcmp(text, "Hello 42, you have 3 items") == 0);
+        CHECK(xuic_umsg_format(message, args, 1, text, sizeof text,
+                               &written) == XUIC_ERR_INVALID_ARG);
+        xuic_umsg_close(message);
+
+        message = xuic_umsg_open("en", "'{0}' and {0}", &st);
+        CHECK(message != NULL);
+        const int64_t one = 7;
+        CHECK(xuic_umsg_format(message, &one, 1, text, sizeof text, &written) == XUIC_OK);
+        CHECK(strcmp(text, "{0} and 7") == 0);
+        xuic_umsg_close(message);
     }
 
     if (g_failures == 0) {
