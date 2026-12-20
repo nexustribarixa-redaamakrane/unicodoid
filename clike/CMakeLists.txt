@@ -80,6 +80,9 @@ set(UNICODOID_C_SOURCES
     src/systems/unicodoid_ascii.c
     src/systems/unicodoid_custom_conlang.c
     src/systems/unicodoid_shiftmodal16.c
+    src/xuic/xuic_core.c
+    src/xuic/xuic_unorm2.c
+    src/xuic/xuic_uchar.c
 )
 
 add_library(unicodoid STATIC ${UNICODOID_C_SOURCES})
@@ -163,6 +166,10 @@ if(UNICODOID_BUILD_TESTS)
     add_executable(test_alloc tests/test_alloc.c)
     target_link_libraries(test_alloc PRIVATE unicodoid)
     add_test(NAME alloc COMMAND test_alloc)
+
+    add_executable(test_xuic tests/test_xuic.c)
+    target_link_libraries(test_xuic PRIVATE unicodoid)
+    add_test(NAME xuic COMMAND test_xuic)
 
     add_executable(test_unicode tests/test_unicode.c)
     target_link_libraries(test_unicode PRIVATE unicodoid)
