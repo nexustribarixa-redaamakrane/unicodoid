@@ -5,6 +5,8 @@
 #include "xuic/xuic_core.h"
 #include "xuic/xuic_unorm2.h"
 #include "xuic/xuic_uchar.h"
+#include "xuic/xuic_uset.h"
+#include "xuic/xuic_ucnv.h"
 
 #include "unicodoid/unicodoid.h"
 
@@ -111,6 +113,69 @@ int main(void) {
     CHECK(st == XUIC_ERR_NOT_FOUND);
     CHECK(xuic_uchar_general_category(unicodoid_system_get_custom_conlang(), 'A', &st) == 0);
     CHECK(st == XUIC_ERR_UNSUPPORTED);
+
+    /* ---- sets ---- */
+    {
+        xuic_uset_t* set = xuic_uset_open(&st);
+        CHECK(set != NULL && st == XUIC_OK);
+        CHECK(xuic_uset_add(set, 0x41) == XUIC_OK);
+        CHECK(xuic_uset_add_range(set, 0x110000, 0x11FFFF) == XUIC_OK);
+        CHECK(xuic_uset_contains(set, 0x41));
+        CHECK(xuic_uset_contains(set, 0x110005));
+        CHECK(!xuic_uset_contains(set, 0x42));
+        CHECK(xuic_uset_range_count(set) == 2);
+        CHECK(xuic_uset_size(set) == 1 + 0x10000);
+        CHECK(xuic_uset_add(set, 0x42) == XUIC_OK);
+        CHECK(xuic_uset_add_range(set, 0x43, 0x100) == XUIC_OK);
+        CHECK(xuic_uset_range_count(set) == 2);
+        CHECK(xuic_uset_add_range(set, 0x10FFFF, 0x10FFFF) == XUIC_OK);
+        CHECK(xuic_uset_range_count(set) == 2); /* adjacent to 0x110000 */
+        CHECK(xuic_uset_remove_range(set, 0x110000, 0x11000F) == XUIC_OK);
+        CHECK(!xuic_uset_contains(set, 0x110000));
+        CHECK(xuic_uset_contains(set, 0x110010));
+        CHECK(xuic_uset_add_range(set, UINT64_MAX, UINT64_MAX) == XUIC_OK);
+        CHECK(xuic_uset_contains(set, UINT64_MAX));
+        xuic_uset_close(set);
+    }
+
+    /* ---- converter ---- */
+    {
+        xuic_ucnv_options_t options = xuic_ucnv_options_default();
+        const unicodoid_system_t* utf16 = unicodoid_system_get_utf16le();
+        xuic_ucnv_t* forward = xuic_ucnv_open(utf8, utf16, &options, &st);
+        CHECK(forward != NULL && st == XUIC_OK);
+        if (forward) {
+            const unsigned char text[] = { 0x41, 0xE5, 0xAD, 0x97 };
+            unsigned char out[8];
+            size_t written = 0;
+            CHECK(xuic_ucnv_convert(forward, text, sizeof text, out, sizeof out,
+                                    &written) == XUIC_OK);
+            CHECK(written == 4);
+            CHECK(out[0] == 0x41 && out[1] == 0x00 && out[2] == 0x57 && out[3] == 0x5B);
+            CHECK(xuic_ucnv_from(forward) == utf8);
+            CHECK(xuic_ucnv_to(forward) == utf16);
+
+            xuic_ucnv_t* reverse = xuic_ucnv_open(utf16, utf8, &options, &st);
+            unsigned char back[8];
+            size_t back_len = 0;
+            CHECK(reverse != NULL);
+            CHECK(xuic_ucnv_convert(reverse, out, written, back, sizeof back,
+                                    &back_len) == XUIC_OK);
+            CHECK(back_len == sizeof text && memcmp(back, text, back_len) == 0);
+            xuic_ucnv_close(reverse);
+            xuic_ucnv_close(forward);
+        }
+        /* Unmappable input under the strict policy. */
+        xuic_ucnv_t* to_ascii = xuic_ucnv_open(utf8, unicodoid_system_get_ascii(),
+                                               &options, &st);
+        const unsigned char accent[] = { 0xC3, 0xA9 };
+        unsigned char small[4];
+        size_t n = 0;
+        CHECK(to_ascii != NULL);
+        CHECK(xuic_ucnv_convert(to_ascii, accent, sizeof accent, small, sizeof small,
+                                &n) == XUIC_ERR_NOT_FOUND);
+        xuic_ucnv_close(to_ascii);
+    }
 
     if (g_failures == 0) {
         printf("xuic: %d checks passed\n", g_checks);
