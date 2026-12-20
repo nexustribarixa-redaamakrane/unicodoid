@@ -16,6 +16,9 @@
 //! [`CollationOptions::numeric_ordering`] and [`CollationOptions::case_level`]
 //! are Unicodoid extensions layered on top of the UCA levels; the default
 //! options exercise the standard algorithm.
+#[cfg(not(feature = "std"))]
+#[allow(unused_imports)]
+use alloc::{borrow::ToOwned, boxed::Box, string::{String, ToString}, vec::Vec};
 
 use crate::codec::Codec;
 use crate::generated::ucd_data as data;

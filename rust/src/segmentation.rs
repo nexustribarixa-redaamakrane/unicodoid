@@ -10,6 +10,9 @@
 //! * lines: UAX #14 LB1–LB31.
 //!
 //! The module requires an encoding system with a Unicode profile.
+#[cfg(not(feature = "std"))]
+#[allow(unused_imports)]
+use alloc::{borrow::ToOwned, boxed::Box, string::{String, ToString}, vec::Vec};
 
 use crate::codec::Codec;
 use crate::system::EncodingSystem;

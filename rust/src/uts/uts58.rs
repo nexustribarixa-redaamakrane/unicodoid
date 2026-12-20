@@ -13,6 +13,9 @@
 //! URL *initiation* (finding the Scheme, Host and optional Port, including
 //! registrable-domain and TLD checks) is explicitly out of scope, as it is in
 //! the specification itself (UTS58 §1.4 and §3.2).
+#[cfg(not(feature = "std"))]
+#[allow(unused_imports)]
+use alloc::{borrow::ToOwned, boxed::Box, string::{String, ToString}, vec::Vec};
 
 use crate::ucd;
 

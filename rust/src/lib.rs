@@ -22,6 +22,12 @@
 //! They are suitable for demonstrations and tests, not as conformant
 //! replacements for a complete UCD/UAX/UTS implementation.
 
+#![cfg_attr(not(feature = "std"), no_std)]
+
+#[cfg(not(feature = "std"))]
+#[macro_use]
+extern crate alloc;
+
 pub mod codec;
 pub mod convertutf;
 pub mod generated;

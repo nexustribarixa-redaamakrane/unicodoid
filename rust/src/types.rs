@@ -75,7 +75,7 @@ impl fmt::Display for Status {
     }
 }
 
-impl std::error::Error for Status {}
+impl core::error::Error for Status {}
 
 /// Character modeling architecture declared by an encoding system.
 ///
@@ -159,7 +159,7 @@ impl fmt::Display for DecodeError {
     }
 }
 
-impl std::error::Error for DecodeError {}
+impl core::error::Error for DecodeError {}
 
 /// Result of decoding one character from a byte stream.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

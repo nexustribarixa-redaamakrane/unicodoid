@@ -7,6 +7,9 @@
 //! The algorithm operates on extended grapheme clusters (UAX #29).  It does
 //! not decide the visual width of the inserted space; callers choose whether
 //! to add a glyph advance or a space character such as U+2009.
+#[cfg(not(feature = "std"))]
+#[allow(unused_imports)]
+use alloc::{borrow::ToOwned, boxed::Box, string::{String, ToString}, vec::Vec};
 
 use crate::uax::uax29;
 use crate::ucd;

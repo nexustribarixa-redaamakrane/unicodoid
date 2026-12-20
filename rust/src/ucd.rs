@@ -3,6 +3,9 @@
 //!
 //! The generated tables are shared with the C and C# implementations; this
 //! module is the idiomatic Rust accessor layer over them.
+#[cfg(not(feature = "std"))]
+#[allow(unused_imports)]
+use alloc::{borrow::ToOwned, boxed::Box, string::{String, ToString}, vec::Vec};
 
 use crate::generated::ucd_data as data;
 

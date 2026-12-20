@@ -2,6 +2,9 @@
 //!
 //! Distribution-format helpers: canonical format identifier and a
 //! single-character XML record writer.
+#[cfg(not(feature = "std"))]
+#[allow(unused_imports)]
+use alloc::{borrow::ToOwned, boxed::Box, string::{String, ToString}, vec::Vec};
 
 use crate::ucd;
 

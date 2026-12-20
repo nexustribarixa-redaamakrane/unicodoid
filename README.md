@@ -43,13 +43,19 @@ all four languages.
    from the official Unicode 18.0.0 distribution by one reproducible generator.
 7. **No hidden platform integration.** The SDK does not depend on a windowing
    system, website generator, network service, or external Unicode database.
-8. **Kernel- and OS-agnostic.** The C library uses no OS or kernel APIs and
-   no `<stdio.h>`. Every allocation goes through `unicodoid_alloc.h`: the
-   default uses the C library, and a kernel can compile with
-   `UNICODOID_NO_LIBC_ALLOC` and install its own allocator with
-   `unicodoid_set_allocator()`. Only the standard headers `<stdint.h>`,
-   `<stddef.h>`, `<stdbool.h>`, `<limits.h>` and the usual `<string.h>`
-   primitives are required.
+8. **Kernel- and OS-agnostic.** No implementation uses OS or kernel APIs.
+   - The C library uses no `<stdio.h>` and routes every allocation through
+     `unicodoid_alloc.h`: the default uses the C library, and a kernel can
+     compile with `UNICODOID_NO_LIBC_ALLOC` and install its own allocator with
+     `unicodoid_set_allocator()`. Only `<stdint.h>`, `<stddef.h>`, `<stdbool.h>`,
+     `<limits.h>` and the usual `<string.h>` primitives are required.
+   - The C++ library uses only the C++ standard library (no OS APIs, no
+     stdio in library code).
+   - The C# library uses only the .NET base class library; allocation is
+     managed by the runtime.
+   - The Rust crate supports `no_std` + `alloc` with
+     `cargo check --no-default-features --lib`; the `std` feature is enabled by
+     default and no OS APIs are used either way.
 
 ## Layout
 

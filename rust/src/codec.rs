@@ -1,4 +1,7 @@
 //! Stateful stream facade over an encoding system.
+#[cfg(not(feature = "std"))]
+#[allow(unused_imports)]
+use alloc::{borrow::ToOwned, boxed::Box, string::{String, ToString}, vec::Vec};
 
 use crate::system::EncodingSystem;
 use crate::types::{CharValue, DecodeError, DecodeOutcome, Status};

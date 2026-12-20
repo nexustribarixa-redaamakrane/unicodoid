@@ -1,4 +1,7 @@
 //! UTS #46 Unicode IDNA Compatibility Processing (18.0.0, Revision 36).
+#[cfg(not(feature = "std"))]
+#[allow(unused_imports)]
+use alloc::{borrow::ToOwned, boxed::Box, string::{String, ToString}, vec::Vec};
 
 use crate::uax::uax15;
 use crate::ucd;

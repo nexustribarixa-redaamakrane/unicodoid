@@ -6,6 +6,9 @@
 //! ordering of combining marks, all taken from the generated Unicode 18.0.0
 //! tables (see `ucd_data`).  It is exercised against the official
 //! `NormalizationTest.txt` in `tests/normalization.rs`.
+#[cfg(not(feature = "std"))]
+#[allow(unused_imports)]
+use alloc::{borrow::ToOwned, boxed::Box, string::{String, ToString}, vec::Vec};
 
 use crate::codec::Codec;
 use crate::system::EncodingSystem;

@@ -18,6 +18,9 @@
 //! The system intentionally has no Unicode profile: it exists to prove that
 //! the codec, string, and transcoding layers do not assume a Unicode
 //! relationship.
+#[cfg(not(feature = "std"))]
+#[allow(unused_imports)]
+use alloc::{borrow::ToOwned, boxed::Box, string::{String, ToString}, vec::Vec};
 
 use crate::system::EncodingSystem;
 use crate::types::{CharModel, CharValue, CompatibilityLevel, DecodeOutcome, Endianness, Status};

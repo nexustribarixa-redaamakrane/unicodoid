@@ -4,6 +4,9 @@
 //! identifiers, number symbols, dates, collation settings, person names,
 //! keyboards, MessageFormat 2.0 and supplemental data.  Full CLDR XML
 //! resource bundles are an external distribution.
+#[cfg(not(feature = "std"))]
+#[allow(unused_imports)]
+use alloc::{borrow::ToOwned, boxed::Box, string::{String, ToString}, vec::Vec};
 
 /// CLDR version string.
 pub const VERSION: &str = "49";

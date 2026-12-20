@@ -1,4 +1,7 @@
 //! Length-bounded byte string parameterized by an encoding system.
+#[cfg(not(feature = "std"))]
+#[allow(unused_imports)]
+use alloc::{borrow::ToOwned, boxed::Box, string::{String, ToString}, vec::Vec};
 
 use crate::codec::Codec;
 use crate::system::EncodingSystem;

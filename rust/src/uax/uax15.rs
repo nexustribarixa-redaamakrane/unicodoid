@@ -1,6 +1,9 @@
 //! UAX #15 Unicode Normalization Forms (Unicode 18.0.0, Revision 58).
 //!
 //! Scalar API delegating to the byte normalizer so both paths agree.
+#[cfg(not(feature = "std"))]
+#[allow(unused_imports)]
+use alloc::{borrow::ToOwned, boxed::Box, string::{String, ToString}, vec::Vec};
 
 use crate::normalization::{self, NormalizationForm};
 use crate::systems;
@@ -27,7 +30,7 @@ pub fn normalize(cps: &[u32], form: NormalizationForm) -> Vec<u32> {
     let mut scalars = Vec::new();
     let mut i = 0;
     while i < out.len() {
-        match std::str::from_utf8(&out[i..]) {
+        match core::str::from_utf8(&out[i..]) {
             Ok(s) => {
                 for ch in s.chars() {
                     scalars.push(ch as u32);
@@ -37,7 +40,7 @@ pub fn normalize(cps: &[u32], form: NormalizationForm) -> Vec<u32> {
             Err(e) => {
                 let valid = e.valid_up_to();
                 if valid > 0 {
-                    for ch in std::str::from_utf8(&out[i..i + valid])
+                    for ch in core::str::from_utf8(&out[i..i + valid])
                         .unwrap()
                         .chars()
                     {

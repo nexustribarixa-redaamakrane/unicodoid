@@ -4,6 +4,9 @@
 //! modal systems receive a per-stream buffer created by
 //! [`EncodingSystem::create_state`].  The byte-slice representation mirrors the
 //! C SDK and keeps state opaque to the codec layer.
+#[cfg(not(feature = "std"))]
+#[allow(unused_imports)]
+use alloc::{borrow::ToOwned, boxed::Box, string::{String, ToString}, vec::Vec};
 
 use crate::types::{
     CharModel, CharValue, CompatibilityLevel, DecodeError, DecodeOutcome, Endianness, Status,

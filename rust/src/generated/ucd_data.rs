@@ -152723,4 +152723,3 @@ pub static INCB_NAMES: &[&str] = &[
 "Consonant",
 "Extend",
 ];
-

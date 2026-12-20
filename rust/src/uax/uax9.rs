@@ -4,6 +4,9 @@
 //! level granularity) and visual reordering (L2). Mirroring covers the
 //! ASCII pairs; the full 438-entry BidiMirroring table lives in the C
 //! implementation (the Rust generated tables do not carry it).
+#[cfg(not(feature = "std"))]
+#[allow(unused_imports)]
+use alloc::{borrow::ToOwned, boxed::Box, string::{String, ToString}, vec::Vec};
 
 use crate::ucd;
 use crate::ucd::bidi as bc;

@@ -3,12 +3,32 @@
 
 #include <cstddef>
 #include <cstdint>
-#include <cstdio>
 #include <string>
 #include <string_view>
 
 namespace unicodoid {
 namespace uax42 {
+
+namespace {
+
+void append_hex(std::string& out, uint32_t value, int min_digits) {
+    static const char kHex[] = "0123456789ABCDEF";
+    char digits[8];
+    int n = 0;
+    if (value == 0) digits[n++] = '0';
+    while (value) {
+        digits[n++] = kHex[value & 0xFu];
+        value >>= 4;
+    }
+    while (n < min_digits) digits[n++] = '0';
+    while (n > 0) out.push_back(digits[--n]);
+}
+
+void append_text(std::string& out, const char* text) {
+    if (text) out.append(text);
+}
+
+} // namespace
 
 std::string_view format() { return "UCDxml"; }
 
@@ -28,15 +48,24 @@ std::string char_record(uint32_t cp) {
     const char* sc = unicodoid_ucd_script_name(unicodoid_ucd_script(cp));
     const int ccc = unicodoid_ucd_canonical_combining_class(cp);
 
-    char buffer[256];
-    const int n = std::snprintf(
-        buffer, sizeof(buffer),
-        "<char cp=\"%04X\" GC=\"%s\" Bidi_C=\"%s\" EA=\"%s\" LB=\"%s\" "
-        "sc=\"%s\" ccc=\"%d\"/>\n",
-        cp, gc ? gc : "", bc ? bc : "", ea ? ea : "", lb ? lb : "",
-        sc ? sc : "", ccc);
-    if (n <= 0) return {};
-    return std::string(buffer, static_cast<std::size_t>(n));
+    std::string out;
+    out.reserve(160);
+    append_text(out, "<char cp=\"");
+    append_hex(out, cp, 4);
+    append_text(out, "\" GC=\"");
+    append_text(out, gc);
+    append_text(out, "\" Bidi_C=\"");
+    append_text(out, bc);
+    append_text(out, "\" EA=\"");
+    append_text(out, ea);
+    append_text(out, "\" LB=\"");
+    append_text(out, lb);
+    append_text(out, "\" sc=\"");
+    append_text(out, sc);
+    append_text(out, "\" ccc=\"");
+    out.append(std::to_string(ccc));
+    append_text(out, "\"/>\n");
+    return out;
 }
 
 } // namespace uax42

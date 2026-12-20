@@ -1,4 +1,7 @@
 //! UTS #39 Unicode Security Mechanisms (Unicode 18.0.0, Revision 34).
+#[cfg(not(feature = "std"))]
+#[allow(unused_imports)]
+use alloc::{borrow::ToOwned, boxed::Box, string::{String, ToString}, vec::Vec};
 
 use crate::ucd;
 

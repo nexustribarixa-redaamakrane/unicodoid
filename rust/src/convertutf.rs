@@ -11,6 +11,9 @@
 //!   to the replacement character.
 //! * All illegal sequences are errors in both modes: sequences such as
 //!   `0xC0 0x80` in UTF-8, or values above U+10FFFF in UTF-32.
+#[cfg(not(feature = "std"))]
+#[allow(unused_imports)]
+use alloc::{borrow::ToOwned, boxed::Box, string::{String, ToString}, vec::Vec};
 
 use crate::unicode::UnicodeVersion;
 
@@ -90,7 +93,7 @@ impl core::fmt::Display for ConversionResult {
     }
 }
 
-impl std::error::Error for ConversionResult {}
+impl core::error::Error for ConversionResult {}
 
 /// Error yielded by a whole-buffer conversion that could not complete.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -120,7 +123,7 @@ impl core::fmt::Display for ConversionError {
     }
 }
 
-impl std::error::Error for ConversionError {}
+impl core::error::Error for ConversionError {}
 
 /// Strictness of a conversion.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

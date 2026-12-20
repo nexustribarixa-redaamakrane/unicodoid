@@ -3,6 +3,9 @@
 //! Scalar API over the generated Line_Break data. The full LB1..LB31 rules
 //! live in the byte segmenter ([`crate::segmentation`], `BoundaryType::Line`);
 //! these helpers reuse it via a UTF-8 round-trip, so both paths agree.
+#[cfg(not(feature = "std"))]
+#[allow(unused_imports)]
+use alloc::{borrow::ToOwned, boxed::Box, string::{String, ToString}, vec::Vec};
 
 use crate::segmentation::{BoundaryType, Segmenter};
 use crate::systems;

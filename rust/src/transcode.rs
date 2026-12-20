@@ -7,6 +7,9 @@
 //! * the caller supplies a bridge closure for non-Unicode value mapping.
 //!
 //! There is no implicit identity mapping between unrelated systems.
+#[cfg(not(feature = "std"))]
+#[allow(unused_imports)]
+use alloc::{borrow::ToOwned, boxed::Box, string::{String, ToString}, vec::Vec};
 
 use crate::codec::Codec;
 use crate::system::EncodingSystem;
