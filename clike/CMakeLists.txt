@@ -87,6 +87,7 @@ set(UNICODOID_C_SOURCES
     src/xuic/xuic_ucnv.c
     src/xuic/xuic_ucol.c
     src/xuic/xuic_ubrk.c
+    src/xuic/xuic_ures.c
 )
 
 add_library(unicodoid STATIC ${UNICODOID_C_SOURCES})

@@ -9,6 +9,7 @@
 #include "xuic/xuic_ucnv.h"
 #include "xuic/xuic_ucol.h"
 #include "xuic/xuic_ubrk.h"
+#include "xuic/xuic_ures.h"
 
 #include "unicodoid/unicodoid.h"
 
@@ -214,6 +215,24 @@ int main(void) {
             CHECK(segments > 0);
             xuic_ubrk_close(iterator);
         }
+    }
+
+    /* ---- resource bundles ---- */
+    {
+        xuic_ures_t* bundle = xuic_ures_open(&st);
+        CHECK(bundle != NULL && st == XUIC_OK);
+        CHECK(xuic_ures_put_string(bundle, "locale", "en-US") == XUIC_OK);
+        CHECK(xuic_ures_put_int(bundle, "version", 18) == XUIC_OK);
+        CHECK(xuic_ures_put_string(bundle, "locale", "fr-FR") == XUIC_OK); /* replace */
+        CHECK(xuic_ures_count(bundle) == 2);
+        CHECK(strcmp(xuic_ures_get_string(bundle, "locale", "?"), "fr-FR") == 0);
+        CHECK(strcmp(xuic_ures_get_string(bundle, "missing", "?"), "?") == 0);
+        int64_t number = 0;
+        CHECK(xuic_ures_get_int(bundle, "version", &number) && number == 18);
+        CHECK(!xuic_ures_get_int(bundle, "locale", &number));
+        CHECK(xuic_ures_type(bundle, "locale") == XUIC_URES_STRING);
+        CHECK(xuic_ures_type(bundle, "missing") == XUIC_URES_NONE);
+        xuic_ures_close(bundle);
     }
 
     if (g_failures == 0) {
