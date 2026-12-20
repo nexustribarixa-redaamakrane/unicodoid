@@ -1,3 +1,4 @@
+#include "unicodoid/unicodoid_alloc.h"
 #include "unicodoid/uax/uax14_linebreak.h"
 #include "unicodoid/unicodoid_segmentation.h"
 #include "unicodoid/unicodoid_ucd.h"
@@ -61,9 +62,9 @@ size_t unicodoid_uax14_next_break(const uint32_t* cps, size_t length, size_t sta
 
     size_t need = utf8_encode(cps, length, NULL, 0, NULL);
     if (need == 0) return length;
-    uint8_t* bytes = (uint8_t*)malloc(need);
-    size_t* b_off = (size_t*)malloc((length + 1) * sizeof(size_t));
-    if (!bytes || !b_off) { free(bytes); free(b_off); return start + 1; }
+    uint8_t* bytes = (uint8_t*)unicodoid_malloc(need);
+    size_t* b_off = (size_t*)unicodoid_malloc((length + 1) * sizeof(size_t));
+    if (!bytes || !b_off) { unicodoid_free(bytes); unicodoid_free(b_off); return start + 1; }
     utf8_encode(cps, length, bytes, need, b_off);
 
     const unicodoid_system_t* sys = unicodoid_system_get_utf8();
@@ -82,7 +83,7 @@ size_t unicodoid_uax14_next_break(const uint32_t* cps, size_t length, size_t sta
         }
         unicodoid_segmenter_free(&seg);
         /* Map byte end back to scalar index. */
-        size_t* s_off = (size_t*)malloc((length + 2) * sizeof(size_t));
+        size_t* s_off = (size_t*)unicodoid_malloc((length + 2) * sizeof(size_t));
         if (s_off) {
             size_t n = decode_offsets(bytes, need, s_off, length + 1);
             result = n;
@@ -92,11 +93,11 @@ size_t unicodoid_uax14_next_break(const uint32_t* cps, size_t length, size_t sta
             }
             if (result < start + 1) result = start + 1;
             if (result > length) result = length;
-            free(s_off);
+            unicodoid_free(s_off);
         }
     }
-    free(bytes);
-    free(b_off);
+    unicodoid_free(bytes);
+    unicodoid_free(b_off);
     return result;
 }
 

@@ -48,7 +48,9 @@
 
 #include "unicodoid/ConvertUTF.h"
 #ifdef CVTUTF_DEBUG
+#ifdef CVTUTF_DEBUG
 #include <stdio.h>
+#endif
 #endif
 
 static const int halfShift  = 10; /* used for shifting by 10 bits */

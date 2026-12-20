@@ -1,3 +1,4 @@
+#include "unicodoid/unicodoid_alloc.h"
 #include "unicodoid/unicodoid_collation.h"
 #include "unicodoid/unicodoid_codec.h"
 #include "unicodoid/unicodoid_properties.h"
@@ -127,13 +128,13 @@ static unicodoid_status_t decode_string(
     if (!unicodoid_system_has_unicode_profile(str->system)) return UNICODOID_ERR_UNSUPPORTED;
 
     size_t capacity = str->length > 0 ? str->length : 1;
-    uint32_t* cps = (uint32_t*)malloc(capacity * sizeof(uint32_t));
+    uint32_t* cps = (uint32_t*)unicodoid_malloc(capacity * sizeof(uint32_t));
     if (!cps) return UNICODOID_ERR_ALLOCATION_FAILED;
 
     unicodoid_codec_t codec;
     unicodoid_status_t st = unicodoid_codec_init(&codec, str->system);
     if (st != UNICODOID_OK) {
-        free(cps);
+        unicodoid_free(cps);
         return st;
     }
 
@@ -155,7 +156,7 @@ static unicodoid_status_t decode_string(
 
         if (count == capacity) {
             capacity *= 2;
-            uint32_t* p = (uint32_t*)realloc(cps, capacity * sizeof(uint32_t));
+            uint32_t* p = (uint32_t*)unicodoid_realloc(cps, capacity * sizeof(uint32_t));
             if (!p) { st = UNICODOID_ERR_ALLOCATION_FAILED; break; }
             cps = p;
         }
@@ -165,7 +166,7 @@ static unicodoid_status_t decode_string(
 
     unicodoid_codec_free(&codec);
     if (st != UNICODOID_OK) {
-        free(cps);
+        unicodoid_free(cps);
         return st;
     }
 
@@ -224,7 +225,7 @@ int unicodoid_collate(
     size_t an = 0, bn = 0;
     if (decode_string(a, &ac, &an) != UNICODOID_OK) return 0;
     if (decode_string(b, &bc, &bn) != UNICODOID_OK) {
-        free(ac);
+        unicodoid_free(ac);
         return 0;
     }
 
@@ -285,8 +286,8 @@ int unicodoid_collate(
     }
 
 done:
-    free(ac);
-    free(bc);
+    unicodoid_free(ac);
+    unicodoid_free(bc);
     return result;
 }
 
@@ -315,7 +316,7 @@ unicodoid_status_t unicodoid_collation_sort_key(
 
     if (required > out_cap) {
         *out_written = required;
-        free(cps);
+        unicodoid_free(cps);
         return UNICODOID_ERR_BUFFER_TOO_SMALL;
     }
 
@@ -355,6 +356,6 @@ unicodoid_status_t unicodoid_collation_sort_key(
     }
 
     *out_written = off;
-    free(cps);
+    unicodoid_free(cps);
     return UNICODOID_OK;
 }

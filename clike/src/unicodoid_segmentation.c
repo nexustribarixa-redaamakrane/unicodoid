@@ -1,3 +1,4 @@
+#include "unicodoid/unicodoid_alloc.h"
 #include "unicodoid/unicodoid_segmentation.h"
 #include "unicodoid/unicodoid_properties.h"
 #include "unicodoid/unicodoid_ucd.h"
@@ -13,9 +14,9 @@ typedef struct seg_internal {
 
 static void internal_free(seg_internal_t* in) {
     if (!in) return;
-    free(in->cps);
-    free(in->offsets);
-    free(in);
+    unicodoid_free(in->cps);
+    unicodoid_free(in->offsets);
+    unicodoid_free(in);
 }
 
 unicodoid_status_t unicodoid_segmenter_init(
@@ -38,7 +39,7 @@ unicodoid_status_t unicodoid_segmenter_init(
     unicodoid_status_t st = unicodoid_codec_init(&seg->codec, sys);
     if (st != UNICODOID_OK) return st;
 
-    seg_internal_t* in = (seg_internal_t*)calloc(1, sizeof(seg_internal_t));
+    seg_internal_t* in = (seg_internal_t*)unicodoid_calloc(1, sizeof(seg_internal_t));
     if (!in) {
         unicodoid_codec_free(&seg->codec);
         return UNICODOID_ERR_ALLOCATION_FAILED;
@@ -50,13 +51,13 @@ unicodoid_status_t unicodoid_segmenter_init(
         unicodoid_codec_free(&seg->codec);
         return UNICODOID_ERR_OVERFLOW;
     }
-    in->cps = (uint32_t*)malloc(capacity * sizeof(uint32_t));
+    in->cps = (uint32_t*)unicodoid_malloc(capacity * sizeof(uint32_t));
     if (capacity + 1 > (SIZE_MAX / sizeof(size_t))) {
         internal_free(in);
         unicodoid_codec_free(&seg->codec);
         return UNICODOID_ERR_OVERFLOW;
     }
-    in->offsets = (size_t*)malloc((capacity + 1) * sizeof(size_t));
+    in->offsets = (size_t*)unicodoid_malloc((capacity + 1) * sizeof(size_t));
     if (!in->cps || !in->offsets) {
         internal_free(in);
         unicodoid_codec_free(&seg->codec);
@@ -77,7 +78,7 @@ unicodoid_status_t unicodoid_segmenter_init(
                 unicodoid_codec_free(&seg->codec);
                 return UNICODOID_ERR_OVERFLOW;
             }
-            uint32_t* nc = (uint32_t*)realloc(in->cps, capacity * sizeof(uint32_t));
+            uint32_t* nc = (uint32_t*)unicodoid_realloc(in->cps, capacity * sizeof(uint32_t));
             if (!nc) {
                 internal_free(in);
                 unicodoid_codec_free(&seg->codec);
@@ -89,7 +90,7 @@ unicodoid_status_t unicodoid_segmenter_init(
                 unicodoid_codec_free(&seg->codec);
                 return UNICODOID_ERR_OVERFLOW;
             }
-            size_t* no = (size_t*)realloc(in->offsets, (capacity + 1) * sizeof(size_t));
+            size_t* no = (size_t*)unicodoid_realloc(in->offsets, (capacity + 1) * sizeof(size_t));
             if (!no) {
                 internal_free(in);
                 unicodoid_codec_free(&seg->codec);
@@ -332,7 +333,7 @@ static bool wb_is_midnumq(uint32_t cls) {
 
 static int wb_build_units(const seg_internal_t* in, wb_units_t* out) {
     size_t capacity = in->count ? in->count : 1;
-    out->items = (wb_unit_t*)malloc(capacity * sizeof(wb_unit_t));
+    out->items = (wb_unit_t*)unicodoid_malloc(capacity * sizeof(wb_unit_t));
     if (!out->items) return -1;
     out->count = 0;
 
@@ -471,7 +472,7 @@ static size_t next_word(const seg_internal_t* in, size_t start) {
         }
     }
 
-    free(units.items);
+    unicodoid_free(units.items);
     if (end <= start) end = start + 1;
     if (end > in->count) end = in->count;
     return end;
@@ -536,7 +537,7 @@ static bool lb_is_excluded_from_lb9(uint32_t cls) {
 
 static int lb_build_units(const seg_internal_t* in, lb_units_t* out) {
     size_t capacity = in->count ? in->count : 1;
-    out->items = (lb_unit_t*)malloc(capacity * sizeof(lb_unit_t));
+    out->items = (lb_unit_t*)unicodoid_malloc(capacity * sizeof(lb_unit_t));
     if (!out->items) return -1;
     out->count = 0;
 
@@ -853,7 +854,7 @@ static size_t next_line(const seg_internal_t* in, size_t start) {
         }
     }
 
-    free(units.items);
+    unicodoid_free(units.items);
     if (end <= start) end = start + 1;
     if (end > in->count) end = in->count;
     return end;
@@ -891,7 +892,7 @@ static bool sb_is_saterm(uint32_t cls) {
 
 static int sb_build_units(const seg_internal_t* in, sb_units_t* out) {
     size_t capacity = in->count ? in->count : 1;
-    out->items = (sb_unit_t*)malloc(capacity * sizeof(sb_unit_t));
+    out->items = (sb_unit_t*)unicodoid_malloc(capacity * sizeof(sb_unit_t));
     if (!out->items) return -1;
     out->count = 0;
 
@@ -1022,7 +1023,7 @@ static size_t next_sentence(const seg_internal_t* in, size_t start) {
         }
     }
 
-    free(units.items);
+    unicodoid_free(units.items);
     if (end <= start) end = start + 1;
     if (end > in->count) end = in->count;
     return end;

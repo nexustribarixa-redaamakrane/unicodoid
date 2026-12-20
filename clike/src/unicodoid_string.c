@@ -1,3 +1,4 @@
+#include "unicodoid/unicodoid_alloc.h"
 #include "unicodoid/unicodoid_string.h"
 #include "unicodoid/unicodoid_codec.h"
 #include <stdlib.h>
@@ -8,14 +9,14 @@ static unicodoid_status_t alloc_state(unicodoid_string_t* str, const unicodoid_s
     str->state_size = 0;
     if (sys->state_size == 0) return UNICODOID_OK;
 
-    str->state = calloc(1, sys->state_size);
+    str->state = unicodoid_calloc(1, sys->state_size);
     if (!str->state) return UNICODOID_ERR_ALLOCATION_FAILED;
     str->state_size = sys->state_size;
 
     if (sys->state_init) {
         unicodoid_status_t st = sys->state_init(sys, str->state);
         if (st != UNICODOID_OK) {
-            free(str->state);
+            unicodoid_free(str->state);
             str->state = NULL;
             str->state_size = 0;
             return st;
@@ -34,7 +35,7 @@ unicodoid_status_t unicodoid_string_init(
     memset(str, 0, sizeof(*str));
     str->system = sys;
     str->capacity = initial_capacity > 0 ? initial_capacity : 16;
-    str->data = (uint8_t*)malloc(str->capacity);
+    str->data = (uint8_t*)unicodoid_malloc(str->capacity);
     if (!str->data) {
         str->capacity = 0;
         str->system = NULL;
@@ -44,7 +45,7 @@ unicodoid_status_t unicodoid_string_init(
 
     unicodoid_status_t st = alloc_state(str, sys);
     if (st != UNICODOID_OK) {
-        free(str->data);
+        unicodoid_free(str->data);
         str->data = NULL;
         str->capacity = 0;
         str->is_owned = false;
@@ -117,8 +118,8 @@ unicodoid_status_t unicodoid_string_from_chars(
 
 void unicodoid_string_free(unicodoid_string_t* str) {
     if (!str) return;
-    if (str->is_owned && str->data) free(str->data);
-    free(str->state);
+    if (str->is_owned && str->data) unicodoid_free(str->data);
+    unicodoid_free(str->state);
     memset(str, 0, sizeof(*str));
 }
 
@@ -157,7 +158,7 @@ static unicodoid_status_t ensure_capacity(unicodoid_string_t* str, size_t needed
         size_t new_cap = total;
         if (new_cap <= (SIZE_MAX / 2)) new_cap *= 2;
         if (new_cap < 16) new_cap = 16;
-        uint8_t* new_data = (uint8_t*)malloc(new_cap);
+        uint8_t* new_data = (uint8_t*)unicodoid_malloc(new_cap);
         if (!new_data) return UNICODOID_ERR_ALLOCATION_FAILED;
         if (str->length > 0 && str->data) memcpy(new_data, str->data, str->length);
         str->data = new_data;
@@ -173,7 +174,7 @@ static unicodoid_status_t ensure_capacity(unicodoid_string_t* str, size_t needed
             /* total + 16 could overflow; total alone is an exact fit. */
             new_cap = (total <= (SIZE_MAX - 16)) ? total + 16 : total;
         }
-        uint8_t* new_data = (uint8_t*)realloc(str->data, new_cap);
+        uint8_t* new_data = (uint8_t*)unicodoid_realloc(str->data, new_cap);
         if (!new_data) return UNICODOID_ERR_ALLOCATION_FAILED;
         str->data = new_data;
         str->capacity = new_cap;
@@ -229,7 +230,7 @@ unicodoid_status_t unicodoid_string_append_bytes(
         void* trial_state = NULL;
         if (str->state_size > 0) {
             if (!str->state) return UNICODOID_ERR_STATE;
-            trial_state = malloc(str->state_size);
+            trial_state = unicodoid_malloc(str->state_size);
             if (!trial_state) return UNICODOID_ERR_ALLOCATION_FAILED;
             memcpy(trial_state, str->state, str->state_size);
         }
@@ -240,7 +241,7 @@ unicodoid_status_t unicodoid_string_append_bytes(
         if (st == UNICODOID_OK && str->state_size > 0) {
             memcpy(str->state, trial_state, str->state_size);
         }
-        free(trial_state);
+        unicodoid_free(trial_state);
         if (st != UNICODOID_OK) return st;
     }
 

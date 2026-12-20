@@ -1,3 +1,4 @@
+#include "unicodoid/unicodoid_alloc.h"
 #include "unicodoid/uax/uax9_bidi.h"
 #include "unicodoid/unicodoid_ucd.h"
 
@@ -666,9 +667,9 @@ static bool is_term(uint8_t c) {
 /* Resolve levels for one run.  Returns malloc'd array or NULL on OOM. */
 static uint8_t* resolve_alloc(const uint32_t* cps, size_t length, int base_dir) {
     if (length == 0) return NULL;
-    uint8_t* cls = (uint8_t*)malloc(length);
-    uint8_t* lvl = (uint8_t*)malloc(length);
-    if (!cls || !lvl) { free(cls); free(lvl); return NULL; }
+    uint8_t* cls = (uint8_t*)unicodoid_malloc(length);
+    uint8_t* lvl = (uint8_t*)unicodoid_malloc(length);
+    if (!cls || !lvl) { unicodoid_free(cls); unicodoid_free(lvl); return NULL; }
     for (size_t i = 0; i < length; ++i) cls[i] = unicodoid_ucd_bidi_class(cps[i]);
 
     /* P1/X9 preparation: B/S act as paragraph/segment separators.  For a
@@ -921,7 +922,7 @@ static uint8_t* resolve_alloc(const uint32_t* cps, size_t length, int base_dir) 
         }
     }
 
-    free(cls);
+    unicodoid_free(cls);
     return lvl;
 }
 
@@ -936,7 +937,7 @@ size_t unicodoid_uax9_resolve_levels(
         size_t n = length < cap ? length : cap;
         memcpy(out, tmp, n);
     }
-    free(tmp);
+    unicodoid_free(tmp);
     return length;
 }
 
@@ -957,8 +958,8 @@ size_t unicodoid_uax9_visual_order(
      * max down to lowest odd.  Then L3/L4 mirror odd-level characters. */
     size_t idx[4096];
     /* Fallback dynamic array for long paragraphs. */
-    size_t* order = (size_t*)malloc(length * sizeof(size_t));
-    if (!order) { free(lvl); return length; }
+    size_t* order = (size_t*)unicodoid_malloc(length * sizeof(size_t));
+    if (!order) { unicodoid_free(lvl); return length; }
     for (size_t i = 0; i < length; ++i) order[i] = i;
 
     uint8_t max_l = 0, min_odd = 0;
@@ -995,8 +996,8 @@ size_t unicodoid_uax9_visual_order(
             out[i] = cp;
         }
     }
-    free(order);
-    free(lvl);
+    unicodoid_free(order);
+    unicodoid_free(lvl);
     return total;
 }
 

@@ -1,3 +1,4 @@
+#include "unicodoid/unicodoid_alloc.h"
 /* UTS #58 Link Detection and Formatting: URLs and Email Addresses.
  *
  * Unicode 18.0.0, Revision 3.  Implements the post-host part of the
@@ -310,7 +311,7 @@ static void buf_put(byte_buf_t* b, const uint8_t* bytes, size_t n) {
             if (cap > (SIZE_MAX / 2)) { b->oom = true; return; }
             cap *= 2;
         }
-        uint8_t* p = (uint8_t*)realloc(b->data, cap);
+        uint8_t* p = (uint8_t*)unicodoid_realloc(b->data, cap);
         if (!p) { b->oom = true; return; }
         b->data = p;
         b->cap = cap;
@@ -439,12 +440,12 @@ size_t unicodoid_uts58_minimal_escape_part(
 
     size_t written = buf.len;
     if (buf.oom) {
-        free(buf.data);
+        unicodoid_free(buf.data);
         return 0;
     }
     if (out && cap >= written) {
         memcpy(out, buf.data, written);
     }
-    free(buf.data);
+    unicodoid_free(buf.data);
     return written;
 }

@@ -1,3 +1,4 @@
+#include "unicodoid/unicodoid_alloc.h"
 #include "unicodoid/unicodoid_transcode.h"
 #include "unicodoid/unicodoid_codec.h"
 #include <stdlib.h>
@@ -20,7 +21,7 @@ static unicodoid_status_t buffer_reserve(byte_buffer_t* buf, size_t extra) {
         if (new_cap > (SIZE_MAX / 2)) return UNICODOID_ERR_OVERFLOW;
         new_cap *= 2;
     }
-    uint8_t* p = (uint8_t*)realloc(buf->data, new_cap);
+    uint8_t* p = (uint8_t*)unicodoid_realloc(buf->data, new_cap);
     if (!p) return UNICODOID_ERR_ALLOCATION_FAILED;
     buf->data = p;
     buf->capacity = new_cap;
@@ -37,7 +38,7 @@ static unicodoid_status_t buffer_append(byte_buffer_t* buf, const void* data, si
 }
 
 static void buffer_free(byte_buffer_t* buf) {
-    free(buf->data);
+    unicodoid_free(buf->data);
     memset(buf, 0, sizeof(*buf));
 }
 

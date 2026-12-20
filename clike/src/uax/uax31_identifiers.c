@@ -1,3 +1,4 @@
+#include "unicodoid/unicodoid_alloc.h"
 #include "unicodoid/uax/uax31_identifiers.h"
 #include "unicodoid/unicodoid_ucd.h"
 #include "unicodoid/uax/uax15_normalization.h"
@@ -46,11 +47,11 @@ bool unicodoid_uax31_is_nfkc_stable(const uint32_t* cps, size_t length) {
         return true;
     }
     /* Large input: normalize into heap. */
-    uint32_t* heap = (uint32_t*)malloc(length * sizeof(uint32_t));
+    uint32_t* heap = (uint32_t*)unicodoid_malloc(length * sizeof(uint32_t));
     if (!heap) return false;
     unicodoid_uax15_normalize(cps, length, 2, heap, length);
     bool ok = true;
     for (size_t i = 0; i < length; ++i) if (heap[i] != cps[i]) { ok = false; break; }
-    free(heap);
+    unicodoid_free(heap);
     return ok;
 }

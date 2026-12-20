@@ -18,6 +18,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
 set(UNICODOID_C_SOURCES
+    src/unicodoid_alloc.c
     src/unicodoid_system.c
     src/unicodoid_codec.c
     src/unicodoid_string.c
@@ -158,6 +159,10 @@ if(UNICODOID_BUILD_TESTS)
     add_executable(test_core tests/test_core.c)
     target_link_libraries(test_core PRIVATE unicodoid)
     add_test(NAME core COMMAND test_core)
+
+    add_executable(test_alloc tests/test_alloc.c)
+    target_link_libraries(test_alloc PRIVATE unicodoid)
+    add_test(NAME alloc COMMAND test_alloc)
 
     add_executable(test_unicode tests/test_unicode.c)
     target_link_libraries(test_unicode PRIVATE unicodoid)

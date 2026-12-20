@@ -1,3 +1,4 @@
+#include "unicodoid/unicodoid_alloc.h"
 #include "unicodoid/unicodoid_codec.h"
 #include <stdlib.h>
 #include <string.h>
@@ -13,7 +14,7 @@ unicodoid_status_t unicodoid_codec_init(
     codec->state_size = sys->state_size;
 
     if (sys->state_size > 0) {
-        codec->state = calloc(1, sys->state_size);
+        codec->state = unicodoid_calloc(1, sys->state_size);
         if (!codec->state) {
             codec->system = NULL;
             codec->state_size = 0;
@@ -22,7 +23,7 @@ unicodoid_status_t unicodoid_codec_init(
         if (sys->state_init) {
             unicodoid_status_t st = sys->state_init(sys, codec->state);
             if (st != UNICODOID_OK) {
-                free(codec->state);
+                unicodoid_free(codec->state);
                 codec->state = NULL;
                 codec->system = NULL;
                 codec->state_size = 0;
@@ -36,7 +37,7 @@ unicodoid_status_t unicodoid_codec_init(
 
 void unicodoid_codec_free(unicodoid_codec_t* codec) {
     if (!codec) return;
-    free(codec->state);
+    unicodoid_free(codec->state);
     codec->state = NULL;
     codec->system = NULL;
     codec->state_size = 0;

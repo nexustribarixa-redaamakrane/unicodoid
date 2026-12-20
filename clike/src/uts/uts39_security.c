@@ -1,3 +1,4 @@
+#include "unicodoid/unicodoid_alloc.h"
 #include "unicodoid/uts/uts39_security.h"
 #include "unicodoid/unicodoid_ucd.h"
 
@@ -55,12 +56,12 @@ bool unicodoid_uts39_are_confusable(
     size_t nb = unicodoid_uts39_skeleton(b, b_len, NULL, 0);
     if (na != nb) return false;
     if (na == 0) return true;
-    uint32_t* xa = (uint32_t*)malloc(na * sizeof(uint32_t));
-    uint32_t* xb = (uint32_t*)malloc(nb * sizeof(uint32_t));
-    if (!xa || !xb) { free(xa); free(xb); return false; }
+    uint32_t* xa = (uint32_t*)unicodoid_malloc(na * sizeof(uint32_t));
+    uint32_t* xb = (uint32_t*)unicodoid_malloc(nb * sizeof(uint32_t));
+    if (!xa || !xb) { unicodoid_free(xa); unicodoid_free(xb); return false; }
     unicodoid_uts39_skeleton(a, a_len, xa, na);
     unicodoid_uts39_skeleton(b, b_len, xb, nb);
     bool eq = (memcmp(xa, xb, na * sizeof(uint32_t)) == 0);
-    free(xa); free(xb);
+    unicodoid_free(xa); unicodoid_free(xb);
     return eq;
 }

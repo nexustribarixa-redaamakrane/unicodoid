@@ -1,3 +1,4 @@
+#include "unicodoid/unicodoid_alloc.h"
 #include "unicodoid/unicodoid_normalization.h"
 #include "unicodoid/unicodoid_codec.h"
 #include "unicodoid/unicodoid_properties.h"
@@ -25,7 +26,7 @@ static unicodoid_status_t vec_push(scalar_vec_t* v, uint32_t cp) {
             cap = v->capacity * 2;
         }
         if (cap > (SIZE_MAX / sizeof(uint32_t))) return UNICODOID_ERR_OVERFLOW;
-        uint32_t* p = (uint32_t*)realloc(v->data, cap * sizeof(uint32_t));
+        uint32_t* p = (uint32_t*)unicodoid_realloc(v->data, cap * sizeof(uint32_t));
         if (!p) return UNICODOID_ERR_ALLOCATION_FAILED;
         v->data = p;
         v->capacity = cap;
@@ -35,7 +36,7 @@ static unicodoid_status_t vec_push(scalar_vec_t* v, uint32_t cp) {
 }
 
 static void vec_free(scalar_vec_t* v) {
-    free(v->data);
+    unicodoid_free(v->data);
     memset(v, 0, sizeof(*v));
 }
 
@@ -55,7 +56,7 @@ static unicodoid_status_t bytes_reserve(byte_vec_t* v, size_t extra) {
         if (cap > (SIZE_MAX / 2)) return UNICODOID_ERR_OVERFLOW;
         cap *= 2;
     }
-    uint8_t* p = (uint8_t*)realloc(v->data, cap);
+    uint8_t* p = (uint8_t*)unicodoid_realloc(v->data, cap);
     if (!p) return UNICODOID_ERR_ALLOCATION_FAILED;
     v->data = p;
     v->capacity = cap;
@@ -63,7 +64,7 @@ static unicodoid_status_t bytes_reserve(byte_vec_t* v, size_t extra) {
 }
 
 static void bytes_free(byte_vec_t* v) {
-    free(v->data);
+    unicodoid_free(v->data);
     memset(v, 0, sizeof(*v));
 }
 
@@ -348,11 +349,11 @@ bool unicodoid_is_normalized(
     if (st != UNICODOID_OK && st != UNICODOID_ERR_BUFFER_TOO_SMALL) return false;
     if (required != in_len) return false;
 
-    uint8_t* temp = (uint8_t*)malloc(required);
+    uint8_t* temp = (uint8_t*)unicodoid_malloc(required);
     if (!temp) return false;
     size_t written = 0;
     st = unicodoid_normalize(sys, in_buf, in_len, form, temp, required, &written);
     bool equal = (st == UNICODOID_OK && written == in_len && memcmp(in_buf, temp, in_len) == 0);
-    free(temp);
+    unicodoid_free(temp);
     return equal;
 }

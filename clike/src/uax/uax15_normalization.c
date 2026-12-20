@@ -1,3 +1,4 @@
+#include "unicodoid/unicodoid_alloc.h"
 #include "unicodoid/uax/uax15_normalization.h"
 #include "unicodoid/unicodoid_ucd.h"
 #include "unicodoid/unicodoid_normalization.h"
@@ -60,7 +61,7 @@ size_t unicodoid_uax15_normalize(const uint32_t* in, size_t length, int form, ui
     if (!in || length == 0) return 0;
     size_t need = 0;
     if (!utf8_encode_scalars(in, length, NULL, 0, &need)) return 0;
-    uint8_t* bytes = (uint8_t*)malloc(need ? need : 1);
+    uint8_t* bytes = (uint8_t*)unicodoid_malloc(need ? need : 1);
     if (!bytes) return 0;
     utf8_encode_scalars(in, length, bytes, need, NULL);
 
@@ -70,16 +71,16 @@ size_t unicodoid_uax15_normalize(const uint32_t* in, size_t length, int form, ui
     const unicodoid_system_t* sys = unicodoid_system_get_utf8();
     size_t required = 0;
     unicodoid_status_t st = unicodoid_normalize(sys, bytes, need, f, NULL, 0, &required);
-    if (st != UNICODOID_OK && st != UNICODOID_ERR_BUFFER_TOO_SMALL) { free(bytes); return 0; }
-    uint8_t* tmp = (uint8_t*)malloc(required ? required : 1);
-    if (!tmp) { free(bytes); return 0; }
+    if (st != UNICODOID_OK && st != UNICODOID_ERR_BUFFER_TOO_SMALL) { unicodoid_free(bytes); return 0; }
+    uint8_t* tmp = (uint8_t*)unicodoid_malloc(required ? required : 1);
+    if (!tmp) { unicodoid_free(bytes); return 0; }
     size_t written = 0;
     st = unicodoid_normalize(sys, bytes, need, f, tmp, required, &written);
-    free(bytes);
-    if (st != UNICODOID_OK) { free(tmp); return 0; }
+    unicodoid_free(bytes);
+    if (st != UNICODOID_OK) { unicodoid_free(tmp); return 0; }
     size_t total = utf8_decode_scalars(tmp, written, NULL, 0);
     if (out && cap >= total) utf8_decode_scalars(tmp, written, out, cap);
-    free(tmp);
+    unicodoid_free(tmp);
     return total;
 }
 
@@ -87,13 +88,13 @@ bool unicodoid_uax15_is_normalized(const uint32_t* in, size_t length, int form) 
     if (!in || length == 0) return true;
     size_t need = 0;
     if (!utf8_encode_scalars(in, length, NULL, 0, &need)) return false;
-    uint8_t* bytes = (uint8_t*)malloc(need ? need : 1);
+    uint8_t* bytes = (uint8_t*)unicodoid_malloc(need ? need : 1);
     if (!bytes) return false;
     utf8_encode_scalars(in, length, bytes, need, NULL);
     unicodoid_norm_form_t f = (form == 0) ? UNICODOID_NORM_NFC :
                               (form == 1) ? UNICODOID_NORM_NFD :
                               (form == 2) ? UNICODOID_NORM_NFKC : UNICODOID_NORM_NFKD;
     bool ok = unicodoid_is_normalized(unicodoid_system_get_utf8(), bytes, need, f);
-    free(bytes);
+    unicodoid_free(bytes);
     return ok;
 }
