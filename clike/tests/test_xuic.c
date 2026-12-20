@@ -10,6 +10,7 @@
 #include "xuic/xuic_ucol.h"
 #include "xuic/xuic_ubrk.h"
 #include "xuic/xuic_ures.h"
+#include "xuic/xuic_unum.h"
 
 #include "unicodoid/unicodoid.h"
 
@@ -233,6 +234,32 @@ int main(void) {
         CHECK(xuic_ures_type(bundle, "locale") == XUIC_URES_STRING);
         CHECK(xuic_ures_type(bundle, "missing") == XUIC_URES_NONE);
         xuic_ures_close(bundle);
+    }
+
+    /* ---- number formatting ---- */
+    {
+        xuic_unum_t* formatter = xuic_unum_open("en", &st);
+        char text[64];
+        size_t written = 0;
+        CHECK(formatter != NULL && st == XUIC_OK);
+        CHECK(strcmp(xuic_unum_group_separator(formatter), ",") == 0);
+        CHECK(strcmp(xuic_unum_decimal_separator(formatter), ".") == 0);
+        CHECK(xuic_unum_format_int64(formatter, 1234567, text, sizeof text,
+                                     &written) == XUIC_OK);
+        CHECK(strcmp(text, "1,234,567") == 0);
+        CHECK(xuic_unum_format_int64(formatter, -42, text, sizeof text,
+                                     &written) == XUIC_OK);
+        CHECK(strcmp(text, "-42") == 0);
+        CHECK(xuic_unum_format_int64(formatter, 0, text, sizeof text,
+                                     &written) == XUIC_OK);
+        CHECK(strcmp(text, "0") == 0);
+        CHECK(xuic_unum_format_int64(formatter, 1234567, text, 4,
+                                     &written) == XUIC_ERR_BUFFER_TOO_SMALL);
+        CHECK(written >= 10);
+        xuic_unum_close(formatter);
+        formatter = xuic_unum_open(NULL, &st);
+        CHECK(formatter != NULL && st == XUIC_OK);
+        xuic_unum_close(formatter);
     }
 
     if (g_failures == 0) {
