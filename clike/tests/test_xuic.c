@@ -14,6 +14,7 @@
 #include "xuic/xuic_udat.h"
 #include "xuic/xuic_umsg.h"
 #include "xuic/xuic_ucal.h"
+#include "xuic/xuic_uregex.h"
 
 #include "unicodoid/unicodoid.h"
 
@@ -320,6 +321,25 @@ int main(void) {
         CHECK(xuic_ucal_days_in_month(calendar, 2, false) == 28);
         CHECK(xuic_ucal_days_in_month(calendar, 2, true) == 29);
         xuic_ucal_close(calendar);
+    }
+
+    /* ---- regex property escapes ---- */
+    {
+        xuic_uregex_t* regex = xuic_uregex_open("\\p{Lu}", &st);
+        CHECK(regex != NULL && st == XUIC_OK);
+        CHECK(strcmp(xuic_uregex_pattern(regex), "\\p{Lu}") == 0);
+        CHECK(xuic_uregex_matches(regex, utf8, 'A', &st));
+        CHECK(!xuic_uregex_matches(regex, utf8, 'a', &st));
+        xuic_uregex_close(regex);
+        regex = xuic_uregex_open("not an escape", &st);
+        CHECK(regex == NULL && st == XUIC_ERR_INVALID_ARG);
+        regex = xuic_uregex_open("\\P{Lu}", &st);
+        CHECK(regex != NULL);
+        CHECK(xuic_uregex_matches(regex, utf8, 'a', &st));
+        CHECK(!xuic_uregex_matches(regex, utf8, 'A', &st));
+        CHECK(!xuic_uregex_matches(regex, utf8, 0x110000, &st));
+        CHECK(st == XUIC_ERR_NOT_FOUND);
+        xuic_uregex_close(regex);
     }
 
     if (g_failures == 0) {
