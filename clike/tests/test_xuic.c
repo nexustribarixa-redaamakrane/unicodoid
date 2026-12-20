@@ -7,6 +7,8 @@
 #include "xuic/xuic_uchar.h"
 #include "xuic/xuic_uset.h"
 #include "xuic/xuic_ucnv.h"
+#include "xuic/xuic_ucol.h"
+#include "xuic/xuic_ubrk.h"
 
 #include "unicodoid/unicodoid.h"
 
@@ -175,6 +177,43 @@ int main(void) {
         CHECK(xuic_ucnv_convert(to_ascii, accent, sizeof accent, small, sizeof small,
                                 &n) == XUIC_ERR_NOT_FOUND);
         xuic_ucnv_close(to_ascii);
+    }
+
+    /* ---- collation ---- */
+    {
+        xuic_ucol_t* coll = xuic_ucol_open(utf8, NULL, &st);
+        CHECK(coll != NULL && st == XUIC_OK);
+        if (coll) {
+            const char a[] = "a";
+            const char b[] = "b";
+            CHECK(xuic_ucol_compare(coll, a, 1, b, 1, &st) < 0);
+            CHECK(xuic_ucol_compare(coll, a, 1, a, 1, &st) == 0);
+            uint8_t key_a[32];
+            uint8_t key_b[32];
+            size_t ka = 0;
+            size_t kb = 0;
+            CHECK(xuic_ucol_sort_key(coll, a, 1, key_a, sizeof key_a, &ka) == XUIC_OK);
+            CHECK(xuic_ucol_sort_key(coll, b, 1, key_b, sizeof key_b, &kb) == XUIC_OK);
+            CHECK(memcmp(key_a, key_b, ka < kb ? ka : kb) < 0);
+            xuic_ucol_close(coll);
+        }
+        CHECK(xuic_ucol_open(unicodoid_system_get_custom_conlang(), NULL, &st) == NULL);
+        CHECK(st == XUIC_ERR_UNSUPPORTED);
+    }
+
+    /* ---- break iteration ---- */
+    {
+        const char text[] = "ab cd";
+        xuic_ubrk_t* iterator = xuic_ubrk_open(utf8, UNICODOID_BOUNDARY_WORD, text, 5, &st);
+        CHECK(iterator != NULL && st == XUIC_OK);
+        if (iterator) {
+            unicodoid_segment_t segment;
+            int segments = 0;
+            CHECK(xuic_ubrk_type(iterator) == UNICODOID_BOUNDARY_WORD);
+            while (xuic_ubrk_next(iterator, &segment)) ++segments;
+            CHECK(segments > 0);
+            xuic_ubrk_close(iterator);
+        }
     }
 
     if (g_failures == 0) {
