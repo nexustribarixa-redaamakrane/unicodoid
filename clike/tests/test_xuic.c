@@ -13,6 +13,7 @@
 #include "xuic/xuic_unum.h"
 #include "xuic/xuic_udat.h"
 #include "xuic/xuic_umsg.h"
+#include "xuic/xuic_ucal.h"
 
 #include "unicodoid/unicodoid.h"
 
@@ -306,6 +307,19 @@ int main(void) {
         CHECK(xuic_umsg_format(message, &one, 1, text, sizeof text, &written) == XUIC_OK);
         CHECK(strcmp(text, "{0} and 7") == 0);
         xuic_umsg_close(message);
+    }
+
+    /* ---- calendar ---- */
+    {
+        xuic_ucal_t* calendar = xuic_ucal_open("en", &st);
+        CHECK(calendar != NULL && st == XUIC_OK);
+        CHECK(xuic_ucal_calendar(calendar) != NULL);
+        CHECK(xuic_ucal_first_day_of_week(calendar) >= 0);
+        CHECK(xuic_ucal_first_day_of_week(calendar) <= 6);
+        CHECK(xuic_ucal_month_count(calendar) == 12);
+        CHECK(xuic_ucal_days_in_month(calendar, 2, false) == 28);
+        CHECK(xuic_ucal_days_in_month(calendar, 2, true) == 29);
+        xuic_ucal_close(calendar);
     }
 
     if (g_failures == 0) {
