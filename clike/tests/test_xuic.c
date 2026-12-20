@@ -11,6 +11,7 @@
 #include "xuic/xuic_ubrk.h"
 #include "xuic/xuic_ures.h"
 #include "xuic/xuic_unum.h"
+#include "xuic/xuic_udat.h"
 
 #include "unicodoid/unicodoid.h"
 
@@ -260,6 +261,28 @@ int main(void) {
         formatter = xuic_unum_open(NULL, &st);
         CHECK(formatter != NULL && st == XUIC_OK);
         xuic_unum_close(formatter);
+    }
+
+    /* ---- date formatting ---- */
+    {
+        xuic_udat_t* formatter = xuic_udat_open("en", "yyyy-MM-dd", &st);
+        xuic_udat_datetime_t dt = { 2026, 12, 20, 13, 45, 7 };
+        char text[64];
+        size_t written = 0;
+        CHECK(formatter != NULL && st == XUIC_OK);
+        CHECK(strcmp(xuic_udat_pattern(formatter), "yyyy-MM-dd") == 0);
+        CHECK(xuic_udat_calendar(formatter) != NULL);
+        CHECK(xuic_udat_format(formatter, &dt, text, sizeof text, &written) == XUIC_OK);
+        CHECK(strcmp(text, "2026-12-20") == 0);
+        CHECK(xuic_udat_format(formatter, &dt, text, 4,
+                               &written) == XUIC_ERR_BUFFER_TOO_SMALL);
+        CHECK(written == 11);
+        xuic_udat_close(formatter);
+        formatter = xuic_udat_open(NULL, NULL, &st);
+        CHECK(formatter != NULL && st == XUIC_OK);
+        CHECK(xuic_udat_format(formatter, &dt, text, sizeof text, &written) == XUIC_OK);
+        CHECK(strcmp(text, "2026-12-20 13:45:07") == 0);
+        xuic_udat_close(formatter);
     }
 
     if (g_failures == 0) {
