@@ -16,6 +16,7 @@
 #include "xuic/xuic_ucal.h"
 #include "xuic/xuic_uregex.h"
 #include "xuic/xuic_uidna.h"
+#include "xuic/xuic_uspoof.h"
 
 #include "unicodoid/uts/uts46_idna_compat.h"
 
@@ -361,6 +362,21 @@ int main(void) {
         CHECK(info.valid);
         CHECK(info.mapped_length == mapped_len);
         xuic_uidna_close(idna);
+    }
+
+    /* ---- spoof / confusables ---- */
+    {
+        xuic_uspoof_t* checker = xuic_uspoof_open(&st);
+        const uint32_t one[1] = { 'l' };
+        const uint32_t other[1] = { '1' };
+        uint32_t skeleton[8];
+        size_t need;
+        CHECK(checker != NULL && st == XUIC_OK);
+        CHECK(xuic_uspoof_are_confusable(checker, one, 1, one, 1));
+        need = xuic_uspoof_skeleton(checker, one, 1, NULL, 0);
+        CHECK(need > 0);
+        CHECK(xuic_uspoof_skeleton(checker, one, 1, skeleton, 8) == need);
+        xuic_uspoof_close(checker);
     }
 
     if (g_failures == 0) {
