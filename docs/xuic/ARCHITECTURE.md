@@ -114,3 +114,18 @@ ICU-X lives in the ucs-x repository and depends on both Unicodoid and XUIC.
 6. ICU-X binding and extended semantics in UCS-X.
 
 Each phase ships with tests and documentation before the next begins.
+
+## 6. Port coverage
+
+The C implementation is the reference surface. The other language ports
+currently cover a subset and grow as the C surface does:
+
+| Language | Location | Services ported | Verification |
+| --- | --- | --- | --- |
+| C | `clike/include/xuic`, `clike/src/xuic` | core, uchar, unorm2, uset, ucnv, ucol, ubrk, ures, unum, udat, umsg, ucal, uregex, uidna, uspoof, utrans | `test_xuic` (161 checks) |
+| C++ | `clike/cpp/include/xuic/xuic.hpp` | Normalizer, Converter (RAII, move-only) | `test_xuic_cpp` |
+| C# | `clike/csharp/Unicodoid/Xuic` | types, Normalizer | `dotnet build` |
+| Rust | `rust/src/xuic.rs` | types, Normalizer | `cargo check` (std and no_std), `cargo test` |
+
+Ports follow each language's existing conventions (exceptions in C++,
+spans and enums in C#, `Result` and `no_std` in Rust) and stay OS-agnostic.
