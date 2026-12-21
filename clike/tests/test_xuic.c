@@ -350,7 +350,7 @@ int main(void) {
     /* ---- IDNA ---- */
     {
         xuic_uidna_t* idna = xuic_uidna_open(&st);
-        const uint32_t label[] = { 'A', 'B', 'C' };
+        const uint32_t label[] = { 'a', 'b', 'c' };
         uint32_t mapped[16];
         size_t mapped_len = 0;
         xuic_uidna_info_t info;
@@ -358,7 +358,7 @@ int main(void) {
         CHECK(xuic_uidna_disposition(idna, 'A') == UNICODOID_UTS46_MAPPED);
         CHECK(xuic_uidna_disposition(idna, 0x110000) == UNICODOID_UTS46_DISALLOWED);
         CHECK(xuic_uidna_map_label(idna, label, 3, mapped, 16, &mapped_len) == XUIC_OK);
-        CHECK(mapped_len > 0);
+        CHECK(mapped_len == 3 && mapped[0] == 'a');
         CHECK(xuic_uidna_label_info(idna, label, 3, &info) == XUIC_OK);
         CHECK(info.valid);
         CHECK(info.mapped_length == mapped_len);
