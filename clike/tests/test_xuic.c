@@ -360,7 +360,7 @@ int main(void) {
         CHECK(xuic_uidna_label_info(idna, label, 3, &info) == XUIC_OK);
         CHECK(info.valid);
         CHECK(info.all_ascii);
-        CHECK_EQ_SIZE(info.mapped_length, 3);
+        CHECK(info.mapped_length == 3);
         xuic_uidna_close(idna);
     }
 
