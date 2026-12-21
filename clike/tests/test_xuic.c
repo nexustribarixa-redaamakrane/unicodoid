@@ -17,6 +17,7 @@
 #include "xuic/xuic_uregex.h"
 #include "xuic/xuic_uidna.h"
 #include "xuic/xuic_uspoof.h"
+#include "xuic/xuic_utrans.h"
 
 #include "unicodoid/uts/uts46_idna_compat.h"
 
@@ -377,6 +378,27 @@ int main(void) {
         CHECK(need > 0);
         CHECK(xuic_uspoof_skeleton(checker, one, 1, skeleton, 8) == need);
         xuic_uspoof_close(checker);
+    }
+
+    /* ---- transliteration ---- */
+    {
+        xuic_utrans_t* tr = xuic_utrans_open("Any-Null", &st);
+        const uint32_t cafe[] = { 'c', 'a', 'f', 0xE9 };
+        const uint32_t e_acute_to_e[] = { 'e' };
+        uint32_t out[8];
+        size_t written = 0;
+        CHECK(tr != NULL && st == XUIC_OK);
+        CHECK(strcmp(xuic_utrans_id(tr), "Any-Null") == 0);
+        CHECK(xuic_utrans_transliterate(tr, cafe, 4, out, 8, &written) == XUIC_OK);
+        CHECK(written == 4 && out[3] == 0xE9);
+        CHECK(xuic_utrans_add_rule(tr, 0xE9, e_acute_to_e, 1) == XUIC_OK);
+        CHECK(xuic_utrans_rule_count(tr) == 1);
+        CHECK(xuic_utrans_transliterate(tr, cafe, 4, out, 8, &written) == XUIC_OK);
+        CHECK(written == 4 && out[3] == 'e');
+        CHECK(xuic_utrans_transliterate(tr, cafe, 4, out, 2,
+                                        &written) == XUIC_ERR_BUFFER_TOO_SMALL);
+        CHECK(written == 4);
+        xuic_utrans_close(tr);
     }
 
     if (g_failures == 0) {
