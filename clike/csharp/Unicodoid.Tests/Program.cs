@@ -1706,6 +1706,7 @@ internal static partial class Program
         TestStatefulTranscode();
         TestConvertUtf();
         TestNewReports();
+        TestXuic();
 
         if (s_failures == 0)
         {
