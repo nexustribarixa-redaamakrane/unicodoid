@@ -37,11 +37,17 @@ xuic_status_t xuic_uidna_map_label(
     size_t required;
     (void)idna;
     if ((!in && in_len > 0) || !out_len) return XUIC_ERR_INVALID_ARG;
-    required = unicodoid_uts46_map(in, in_len, NULL, 0);
-    *out_len = required;
-    if (!out || cap < required) return XUIC_ERR_BUFFER_TOO_SMALL;
-    (void)unicodoid_uts46_map(in, in_len, out, cap);
-    return XUIC_OK;
+    if (out && cap > 0) {
+        required = unicodoid_uts46_map(in, in_len, out, cap);
+        *out_len = required;
+        return (required > cap) ? XUIC_ERR_BUFFER_TOO_SMALL : XUIC_OK;
+    }
+    {
+        uint32_t scratch[64];
+        required = unicodoid_uts46_map(in, in_len, scratch, 64);
+        *out_len = required;
+        return (required > 64) ? XUIC_ERR_BUFFER_TOO_SMALL : XUIC_OK;
+    }
 }
 
 xuic_status_t xuic_uidna_label_info(
@@ -52,9 +58,9 @@ xuic_status_t xuic_uidna_label_info(
     uint32_t mapped[256];
     size_t required;
     if ((!label && label_len > 0) || !out) return XUIC_ERR_INVALID_ARG;
-    required = unicodoid_uts46_map(label, label_len, NULL, 0);
+    required = unicodoid_uts46_map(label, label_len, mapped,
+                                   sizeof mapped / sizeof mapped[0]);
     if (required > sizeof mapped / sizeof mapped[0]) return XUIC_ERR_BUFFER_TOO_SMALL;
-    (void)unicodoid_uts46_map(label, label_len, mapped, required);
     out->mapped_length = required;
     out->valid = unicodoid_uts46_check_label(mapped, required);
     out->all_ascii = true;
