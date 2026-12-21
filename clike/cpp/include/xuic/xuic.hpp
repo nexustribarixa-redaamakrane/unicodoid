@@ -93,6 +93,76 @@ protected:
 
 } // namespace detail
 
+/** RAII owner of a service handle opened through the registry. */
+class Service {
+public:
+    Service() = default;
+    Service(xuic_service_kind_t kind, void* handle) : kind_(kind), handle_(handle) {}
+
+    ~Service() { reset(); }
+
+    Service(const Service&) = delete;
+    Service& operator=(const Service&) = delete;
+
+    Service(Service&& other) noexcept : kind_(other.kind_), handle_(other.handle_) {
+        other.handle_ = nullptr;
+    }
+
+    Service& operator=(Service&& other) noexcept {
+        if (this != &other) {
+            reset();
+            kind_ = other.kind_;
+            handle_ = other.handle_;
+            other.handle_ = nullptr;
+        }
+        return *this;
+    }
+
+    void* get() const noexcept { return handle_; }
+    explicit operator bool() const noexcept { return handle_ != nullptr; }
+
+    void reset(void* handle = nullptr) noexcept {
+        if (handle_) xuic_close_service(kind_, handle_);
+        handle_ = handle;
+    }
+
+private:
+    xuic_service_kind_t kind_ = XUIC_SERVICE_PROPERTY;
+    void* handle_ = nullptr;
+};
+
+/**
+ * Extensible service registry (the "eXtensible" part of XUIC).
+ *
+ * Wraps the process-wide C registry: factories are C function pointers, a
+ * later registration for the same (kind, id) replaces the earlier one, and
+ * opening without a match falls back to the family's built-in default.
+ */
+class Registry {
+public:
+    /** Register a factory; returns XUIC_ERR_INVALID_ARG for null arguments. */
+    static xuic_status_t add(xuic_service_kind_t kind, const char* id,
+                             xuic_service_factory_t factory) {
+        return xuic_register_service(kind, id, factory);
+    }
+
+    /** Open a service by id, or the family default; throws Error on failure. */
+    static Service open(xuic_service_kind_t kind, const char* id,
+                        const unicodoid_system_t* system,
+                        const void* options = nullptr) {
+        xuic_status_t status = XUIC_OK;
+        void* handle = xuic_open_service(kind, id, system, options, &status);
+        check(status);
+        return Service(kind, handle);
+    }
+
+    /** Remove every user registration (built-in defaults remain). */
+    static void reset() { xuic_registry_reset(); }
+
+    /** Number of registered factories (excluding built-in defaults). */
+    static std::size_t size() { return xuic_registered_count(); }
+};
+
 /** Character property service bound to a Unicodoid system (uchar analog). */
 class CharacterProperties {
 public:

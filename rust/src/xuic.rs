@@ -29,6 +29,7 @@ mod message;
 mod number;
 mod property;
 mod regex;
+mod registry;
 mod resource_bundle;
 mod set;
 mod spoof;
@@ -44,6 +45,7 @@ pub use message::MessageFormatter;
 pub use number::NumberFormatter;
 pub use property::CharacterProperties;
 pub use regex::Regex;
+pub use registry::{Registry, Service, ServiceFactory};
 pub use resource_bundle::{ResourceBundle, ResourceType};
 pub use set::Set;
 pub use spoof::Spoof;
@@ -194,6 +196,76 @@ mod tests {
         assert_eq!(XuicStatus::NotFound.name(), "not found");
         assert_eq!(XuicStatus::from(Status::UnmappableChar), XuicStatus::NotFound);
         assert_eq!(XuicServiceKind::Normalizer.name(), "normalizer");
+    }
+
+    #[test]
+    fn registry() {
+        let mut registry = Registry::new();
+        assert!(registry.is_empty());
+        registry
+            .register(
+                XuicServiceKind::Property,
+                "custom",
+                Box::new(|system, _options| Ok(Service::System(system))),
+            )
+            .unwrap();
+        assert_eq!(registry.len(), 1);
+        let service = registry
+            .open(XuicServiceKind::Property, Some("custom"), utf8::system(), None)
+            .unwrap();
+        assert!(matches!(
+            service,
+            Service::System(system) if system.id() == utf8::system().id()
+        ));
+        // Re-registration replaces instead of growing the registry.
+        registry
+            .register(
+                XuicServiceKind::Property,
+                "custom",
+                Box::new(|system, _options| Ok(Service::System(system))),
+            )
+            .unwrap();
+        assert_eq!(registry.len(), 1);
+        registry.reset();
+        assert!(registry.is_empty());
+
+        // Built-in defaults.
+        let property = registry
+            .open(XuicServiceKind::Property, None, utf8::system(), None)
+            .unwrap();
+        assert!(property.is_system());
+        let form = NormalizationForm::Nfc;
+        let normalizer = registry
+            .open(XuicServiceKind::Normalizer, None, utf8::system(), Some(&form))
+            .unwrap();
+        assert!(matches!(normalizer, Service::Normalizer(_)));
+        assert!(matches!(
+            registry.open(XuicServiceKind::Normalizer, None, utf8::system(), None),
+            Err(XuicStatus::InvalidArgument)
+        ));
+        assert!(matches!(
+            registry.open(XuicServiceKind::Collator, None, utf8::system(), None),
+            Err(XuicStatus::Unsupported)
+        ));
+
+        // Capacity is 64 factories, like the C reference.
+        let mut full = Registry::new();
+        for i in 0..64 {
+            full.register(
+                XuicServiceKind::Set,
+                format!("s{i}"),
+                Box::new(|system, _options| Ok(Service::System(system))),
+            )
+            .unwrap();
+        }
+        assert!(matches!(
+            full.register(
+                XuicServiceKind::Set,
+                "overflow",
+                Box::new(|system, _options| Ok(Service::System(system))),
+            ),
+            Err(XuicStatus::Unsupported)
+        ));
     }
 
     #[test]

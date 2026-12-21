@@ -31,6 +31,69 @@ internal static partial class Program
         Check(global::Unicodoid.Xuic.Xuic.StatusName(XuicStatus.NotFound) == "not found",
             "xuic status name");
 
+        // ---- registry ----
+        {
+            var registry = new XuicRegistry();
+            Check(registry.Count == 0, "xuic registry empty");
+            int opens = 0;
+            registry.Register(XuicServiceKind.Property, "custom", (system, _) =>
+            {
+                ++opens;
+                return system;
+            });
+            Check(registry.Count == 1, "xuic registry count");
+            object? handle = registry.Open(XuicServiceKind.Property, "custom", utf8);
+            Check(ReferenceEquals(handle, utf8), "xuic registry custom handle");
+            Check(opens == 1, "xuic registry custom opens");
+            // Re-registration replaces instead of growing the registry.
+            registry.Register(XuicServiceKind.Property, "custom", (system, _) => system);
+            Check(registry.Count == 1, "xuic registry replaces");
+            registry.Reset();
+            Check(registry.Count == 0, "xuic registry reset");
+
+            // The built-in property service is stateless: the handle is the system.
+            Check(ReferenceEquals(registry.Open(XuicServiceKind.Property, null, utf8), utf8),
+                "xuic registry property default");
+            object? normalizerHandle = registry.Open(
+                XuicServiceKind.Normalizer, null, utf8, NormalizationForm.Nfc);
+            Check(normalizerHandle is XuicNormalizer, "xuic registry normalizer default");
+            bool threw = false;
+            try
+            {
+                registry.Open(XuicServiceKind.Normalizer, null, utf8);
+            }
+            catch (XuicException error)
+            {
+                threw = error.Status == XuicStatus.InvalidArgument;
+            }
+            Check(threw, "xuic registry normalizer needs options");
+            threw = false;
+            try
+            {
+                registry.Open(XuicServiceKind.Collator, null, utf8);
+            }
+            catch (XuicException error)
+            {
+                threw = error.Status == XuicStatus.Unsupported;
+            }
+            Check(threw, "xuic registry unsupported default");
+
+            // The registry holds at most 64 factories, like the C reference.
+            var full = new XuicRegistry();
+            for (int i = 0; i < 64; ++i)
+                full.Register(XuicServiceKind.Set, $"s{i}", (system, _) => system);
+            threw = false;
+            try
+            {
+                full.Register(XuicServiceKind.Set, "overflow", (system, _) => system);
+            }
+            catch (XuicException error)
+            {
+                threw = error.Status == XuicStatus.Unsupported;
+            }
+            Check(threw, "xuic registry capacity");
+        }
+
         // ---- normalization ----
         var normalizer = new XuicNormalizer(utf8, NormalizationForm.Nfc);
         byte[] nfc = normalizer.Normalize(new byte[] { 0x41, 0xCC, 0x81 });

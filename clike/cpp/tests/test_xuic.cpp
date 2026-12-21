@@ -8,6 +8,21 @@
 #include <string>
 #include <vector>
 
+namespace {
+
+int s_custom_opens = 0;
+
+void* custom_factory(const unicodoid_system_t* system, const void* options,
+                     xuic_status_t* status) {
+    (void)system;
+    (void)options;
+    ++s_custom_opens;
+    if (status) *status = XUIC_OK;
+    return &s_custom_opens;
+}
+
+} // namespace
+
 int main() {
     int failures = 0;
     const unicodoid_system_t* utf8 = unicodoid_system_get_utf8();
@@ -22,6 +37,55 @@ int main() {
         if (normalizer.is_normalized(input, sizeof input)) ++failures;
         if (normalizer.form() != UNICODOID_NORM_NFC) ++failures;
         if (normalizer.system() != utf8) ++failures;
+
+        // ---- registry ----
+        {
+            xuic::Registry::reset();
+            if (xuic::Registry::size() != 0) ++failures;
+            if (xuic::Registry::add(XUIC_SERVICE_PROPERTY, "custom", custom_factory) != XUIC_OK) {
+                ++failures;
+            }
+            if (xuic::Registry::size() != 1) ++failures;
+            {
+                xuic::Service service =
+                    xuic::Registry::open(XUIC_SERVICE_PROPERTY, "custom", utf8);
+                if (!service) ++failures;
+                if (service.get() != &s_custom_opens) ++failures;
+                if (s_custom_opens != 1) ++failures;
+            }
+            // Re-registration replaces instead of growing the registry.
+            if (xuic::Registry::add(XUIC_SERVICE_PROPERTY, "custom", custom_factory) != XUIC_OK) {
+                ++failures;
+            }
+            if (xuic::Registry::size() != 1) ++failures;
+            xuic::Registry::reset();
+            if (xuic::Registry::size() != 0) ++failures;
+
+            // The built-in property service is stateless: the handle is the system.
+            xuic::Service property =
+                xuic::Registry::open(XUIC_SERVICE_PROPERTY, nullptr, utf8);
+            if (property.get() != const_cast<void*>(static_cast<const void*>(utf8))) ++failures;
+
+            // The built-in normalizer needs options.
+            try {
+                xuic::Registry::open(XUIC_SERVICE_NORMALIZER, nullptr, utf8);
+                ++failures; // must throw
+            } catch (const xuic::Error& error) {
+                if (error.status() != XUIC_ERR_INVALID_ARG) ++failures;
+            }
+            xuic_unorm2_options_t options = { UNICODOID_NORM_NFC };
+            xuic::Service registered_normalizer = xuic::Registry::open(
+                XUIC_SERVICE_NORMALIZER, nullptr, utf8, &options);
+            if (!registered_normalizer) ++failures;
+
+            // Families without a default report unsupported.
+            try {
+                xuic::Registry::open(XUIC_SERVICE_COLLATOR, nullptr, utf8);
+                ++failures; // must throw
+            } catch (const xuic::Error& error) {
+                if (error.status() != XUIC_ERR_UNSUPPORTED) ++failures;
+            }
+        }
 
         // ---- converter ----
         xuic::Converter forward(utf8, unicodoid_system_get_utf16le());

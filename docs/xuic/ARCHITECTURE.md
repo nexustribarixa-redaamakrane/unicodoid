@@ -118,18 +118,21 @@ Each phase ships with tests and documentation before the next begins.
 ## 6. Port coverage
 
 The C implementation is the reference surface. The other language ports
-currently cover a subset and grow as the C surface does:
+cover every service family:
 
 | Language | Location | Services ported | Verification |
 | --- | --- | --- | --- |
-| C | `clike/include/xuic`, `clike/src/xuic` | core, uchar, unorm2, uset, ucnv, ucol, ubrk, ures, unum, udat, umsg, ucal, uregex, uidna, uspoof, utrans | `test_xuic` (161 checks) |
-| C++ | `clike/cpp/include/xuic/xuic.hpp` | uchar, unorm2, uset, ucnv, ucol, ubrk, ures, unum, udat, umsg, ucal, uregex, uidna, uspoof, utrans (RAII, move-only) | `test_xuic_cpp` |
-| C# | `clike/csharp/Unicodoid/Xuic` | types, uchar, unorm2, uset, ucnv, ucol, ubrk, ures, unum, udat, umsg, ucal, uregex, uidna, uspoof, utrans | `Unicodoid.Tests` |
-| Rust | `rust/src/xuic.rs`, `rust/src/xuic/` | types, uchar, unorm2, uset, ucnv, ucol, ubrk, ures, unum, udat, umsg, ucal, uregex, uidna, uspoof, utrans | `cargo check` (std and no_std), `cargo test` |
+| C | `clike/include/xuic`, `clike/src/xuic` | core (status, registry), uchar, unorm2, uset, ucnv, ucol, ubrk, ures, unum, udat, umsg, ucal, uregex, uidna, uspoof, utrans | `test_xuic` (161 checks) |
+| C++ | `clike/cpp/include/xuic/xuic.hpp` | registry, uchar, unorm2, uset, ucnv, ucol, ubrk, ures, unum, udat, umsg, ucal, uregex, uidna, uspoof, utrans (RAII, move-only) | `test_xuic_cpp` |
+| C# | `clike/csharp/Unicodoid/Xuic` | types, registry, uchar, unorm2, uset, ucnv, ucol, ubrk, ures, unum, udat, umsg, ucal, uregex, uidna, uspoof, utrans | `Unicodoid.Tests` |
+| Rust | `rust/src/xuic.rs`, `rust/src/xuic/` | types, registry, uchar, unorm2, uset, ucnv, ucol, ubrk, ures, unum, udat, umsg, ucal, uregex, uidna, uspoof, utrans | `cargo check` (std and no_std), `cargo test` |
 
 Ports follow each language's existing conventions (exceptions in C++, spans
 and enums in C#, `Result` and `no_std` in Rust) and stay OS-agnostic.  Each
 port wraps the language's own Unicodoid SDK algorithms rather than
 reimplementing Unicode: the C++ port wraps the C XUIC API, while the C# and
-Rust ports wrap their managed `Uax`/`Uts`/`Utr` modules.  The service registry
-of `xuic_core` remains C-only.
+Rust ports wrap their managed `Uax`/`Uts`/`Utr` modules.  The registry is
+ported in every language: C++ wraps the process-wide C registry with an RAII
+`Service` handle, while C# (`XuicRegistry`) and Rust (`Registry`) provide
+native registries with the same semantics (replace on re-registration,
+family defaults, reset and count).
