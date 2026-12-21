@@ -277,6 +277,11 @@ if(UNICODOID_BUILD_TESTS)
         add_executable(test_convertutf_cpp cpp/tests/harness.cpp)
         target_link_libraries(test_convertutf_cpp PRIVATE unicodoid_cpp unicodoid)
         add_test(NAME convertutf_cpp COMMAND test_convertutf_cpp)
+
+        add_executable(test_xuic_cpp cpp/tests/test_xuic.cpp)
+        target_link_libraries(test_xuic_cpp PRIVATE unicodoid)
+        target_include_directories(test_xuic_cpp PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/cpp/include)
+        add_test(NAME xuic_cpp COMMAND test_xuic_cpp)
     endif()
 endif()
 
