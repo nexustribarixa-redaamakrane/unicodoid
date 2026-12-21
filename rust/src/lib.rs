@@ -45,6 +45,7 @@ pub mod ucd;
 pub mod unicode;
 pub mod utr;
 pub mod uts;
+pub mod xuic;
 
 pub use codec::Codec;
 pub use convertutf::{
