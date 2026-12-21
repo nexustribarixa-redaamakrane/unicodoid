@@ -15,6 +15,9 @@
 #include "xuic/xuic_umsg.h"
 #include "xuic/xuic_ucal.h"
 #include "xuic/xuic_uregex.h"
+#include "xuic/xuic_uidna.h"
+
+#include "unicodoid/uts/uts46_idna_compat.h"
 
 #include "unicodoid/unicodoid.h"
 
@@ -340,6 +343,25 @@ int main(void) {
         CHECK(!xuic_uregex_matches(regex, utf8, 0x110000, &st));
         CHECK(st == XUIC_ERR_NOT_FOUND);
         xuic_uregex_close(regex);
+    }
+
+    /* ---- IDNA ---- */
+    {
+        xuic_uidna_t* idna = xuic_uidna_open(&st);
+        const uint32_t label[] = { 'A', 'B', 'C' };
+        uint32_t mapped[16];
+        size_t mapped_len = 0;
+        xuic_uidna_info_t info;
+        CHECK(idna != NULL && st == XUIC_OK);
+        CHECK(xuic_uidna_disposition(idna, 'A') == UNICODOID_UTS46_MAPPED);
+        CHECK(xuic_uidna_disposition(idna, 0x110000) == UNICODOID_UTS46_DISALLOWED);
+        CHECK(xuic_uidna_map_label(idna, label, 3, mapped, 16, &mapped_len) == XUIC_OK);
+        CHECK(mapped_len == 3 && mapped[0] == 'a');
+        CHECK(xuic_uidna_label_info(idna, label, 3, &info) == XUIC_OK);
+        CHECK(info.valid);
+        CHECK(info.all_ascii);
+        CHECK_EQ_SIZE(info.mapped_length, 3);
+        xuic_uidna_close(idna);
     }
 
     if (g_failures == 0) {
